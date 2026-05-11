@@ -9,7 +9,7 @@ const connecttoDB = async()=>{
 
         await mongoose.connect(process.env.MongoDB_URL );
 
-        console.log('MongoDB is connencted successfully');
+        console.log('MongoDB is connected successfully');
         
 
 
@@ -17,7 +17,7 @@ const connecttoDB = async()=>{
    console.error('MongoDB connection failed. Check MongoDB service and MongoDB_URL in .env');
    console.error('Current MongoDB_URL:', process.env.MongoDB_URL);
    console.error(err);
-   process.exit(1);
+   throw err;
 
 
     }

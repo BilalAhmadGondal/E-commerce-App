@@ -86,7 +86,7 @@ const fetchCartItems = async(req,res)=>{
         
           const cart = await Cart.findOne({userId}).populate({// this query actually fetches the actual product details 
 
-            path: 'item.productId',
+            path: 'items.productId',
             select: 'image title price salePrice'  
             
           })
@@ -224,19 +224,19 @@ const DeleteCartItems = async(req,res)=>{
 
     try {
 
-         const {userId, productId} = req.body;
+         const {userId, productId} = req.params;
 
      if(!userId || !productId) {
 
         return res.status(400).json({
-            success: true,
+            success: false,
             message: 'Invalid data provided'
         })
 
 
      }
         
-     const cart = Cart.findOne({userId}).populate({
+     const cart = await Cart.findOne({userId}).populate({
 
         
         path: 'items.productId',
@@ -250,13 +250,25 @@ const DeleteCartItems = async(req,res)=>{
             })
           }
 
+        const itemExists = cart.items.some(
+            (item) => item.productId && item.productId._id.toString() === productId
+        );
 
-        cart.items = cart.items.filter(item=> item.productId._id.toString() !== productId)
+        if(!itemExists){
+            return res.status(404).json({
+                success: false,
+                message: "Cart item not found"
+            })
+        }
+
+        cart.items = cart.items.filter(
+            (item) => item.productId && item.productId._id.toString() !== productId
+        )
 
         await cart.save();
 
 
-         await Cart.populate({
+         await cart.populate({
 
         
         path: 'items.productId',

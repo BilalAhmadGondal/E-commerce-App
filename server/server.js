@@ -1,4 +1,6 @@
 
+const dotenv = require('dotenv');
+dotenv.config();
 const dbconnection = require('./my-db');
 
 const express = require('express');
@@ -10,10 +12,8 @@ const shopRoutes = require('./routes/shop/shop-routes');
 const cartRoutes = require('./routes/shop/cart-routes');
 
 
-const dotenv = require('dotenv');
-dotenv.config();
-
-dbconnection();
+// const dotenv = require('dotenv');
+// dotenv.config();
 
 const app = express()
 
@@ -52,14 +52,18 @@ app.use('/api/shop/products', shopRoutes);
 app.use('/api/shop/cart', cartRoutes);
 
 
+const startServer = async () => {
+    try {
+        await dbconnection();
 
+        const PORT = process.env.PORT || 5000;
+        app.listen(PORT, ()=>{
+            console.log(`Server is running on port ${PORT}`);
+        });
+    } catch (err) {
+        console.error('Server startup aborted because MongoDB is not available.');
+        process.exit(1);
+    }
+};
 
-
-
-
-const PORT = process.env.PORT || 5000
-
-app.listen(PORT, ()=>{
-
-    console.log(`Server is running on port ${PORT}`);
-})
+startServer();
